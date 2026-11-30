@@ -1,0 +1,97 @@
+{
+  "amara-rizky": {
+    "id": "amara-rizky",
+    "theme": "elegant",
+    "couple": {
+      "first": "Amara",
+      "second": "Rizky",
+      "fullFirst": "Amara Putri Anindya",
+      "fullSecond": "Rizky Mahendra Pratama",
+      "parentsFirst": "the daughter of Mr. & Mrs. Anindya",
+      "parentsSecond": "the son of Mr. & Mrs. Pratama",
+      "photoFirst": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=78",
+      "photoSecond": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=700&q=78",
+      "heroPhoto": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1800&q=80",
+      "coverPhoto": "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1500&q=80"
+    },
+    "date": "2027-06-19T09:00:00+07:00",
+    "dateLabel": "Saturday, 19 June 2027",
+    "dateShort": "19 — 06 — 27",
+    "locationLabel": "BALI, INDONESIA",
+    "rsvpDeadline": "1 June 2027",
+    "rsvpDeadlineLabel": "01 — 06 — 27",
+    "greeting": "With the blessing of our families",
+    "intro": "Two hearts, one beautiful beginning.",
+    "coverKicker": "A celebration of love",
+    "coverInvitation": "Together with our families, we invite you to celebrate",
+    "closingMessage": "We feel so lucky to have you in our lives and by our side. Here's to love, laughter, and all the little moments still to come.",
+    "story": [
+      {
+        "date": "A chance meeting",
+        "text": "A mutual friend's dinner brought us to the same table. A conversation that was meant to last a few minutes became the beginning of everything."
+      },
+      {
+        "date": "Our first date",
+        "text": "Coffee turned into a long walk, then dinner. We found that even the quiet moments felt like home."
+      },
+      {
+        "date": "The little things",
+        "text": "From new places to ordinary Sundays, we built a life in the small moments and learned to choose each other every day."
+      },
+      {
+        "date": "The question",
+        "text": "With our favourite people close by, Rizky asked the question. Amara said yes—and we began dreaming of this day."
+      }
+    ],
+    "events": [
+      {
+        "name": "The Ceremony",
+        "time": "09:00 – 11:00",
+        "date": "Saturday, 19 June 2027",
+        "venue": "The Glasshouse",
+        "address": "Jl. Lembah Hijau No. 8, Ubud, Bali"
+      },
+      {
+        "name": "The Reception",
+        "time": "18:00 – 21:00",
+        "date": "Saturday, 19 June 2027",
+        "venue": "The Glasshouse",
+        "address": "Jl. Lembah Hijau No. 8, Ubud, Bali"
+      }
+    ],
+    "dressCode": "Garden formal · Earthy tones encouraged",
+    "gallery": [
+      "photo-1537633552985-df8429e8048b",
+      "photo-1519741497674-611481863552",
+      "photo-1511285560929-80b456fea0bc",
+      "photo-1532712938310-34cb3982ef74",
+      "photo-1529636798458-92182e662485",
+      "photo-1523438885200-e635ba2c371e"
+    ],
+    "video": "https://www.youtube-nocookie.com/embed/ScMzIvxBSi4",
+    "gifts": {
+      "accounts": [
+        {
+          "bank": "BCA",
+          "account": "1234567890",
+          "recipient": "Amara Putri Anindya"
+        }
+      ],
+      "address": "The Glasshouse, Jl. Lembah Hijau No. 8, Ubud, Bali",
+      "qrisImage": ""
+    },
+    "features": {
+      "music": true,
+      "stream": false,
+      "rsvp": true,
+      "guestbook": true,
+      "gifts": true,
+      "gallery": true,
+      "video": true,
+      "timeline": true
+    },
+    "music": "./assets/RiskItall.mp3",
+    "liveStream": "",
+    "message": "We cannot wait to celebrate this new chapter with you. Thank you for being part of our story."
+  }
+}
