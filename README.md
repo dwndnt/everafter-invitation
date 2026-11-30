@@ -26,14 +26,16 @@ Keep the terminal open while using the site. Stop the server with Ctrl+C. Do not
 3. Edit the invitation JSON panels. Bank accounts have separate fields; use **Tambah rekening** for multiple accounts. Component toggles control which sections appear.
 4. **Simpan draf & pratinjau** saves only to this browser's local storage. It does not update the site for other visitors.
 5. To publish changes to everyone, select **Ekspor invitations.json**. In the GitHub repository, replace `data/invitations.json` with the downloaded file and commit the change. GitHub Pages will publish that static configuration. Import/export also works for moving a configuration between browsers.
+6. Guests can download a JSON file after sending an RSVP or guestbook note, then send that file to the couple. In Admin, use **Impor jawaban** to add one or more files to this browser; RSVP details appear only in the private-to-this-browser admin view, and guestbook notes wait for approval.
+7. After approving notes, export `invitations.json` and commit it to `data/` to publish those approved notes to every visitor. Approval in the admin browser alone does not update the public site.
 
 The admin page is a public static page, not a secure login system. Do not put private information in its configuration. Bank transfer details are visible to anyone visiting the invitation.
 
 ## What persists without a backend
 
 - Invitation content and themes persist for all visitors only after `data/invitations.json` is committed to GitHub.
-- RSVP entries and guestbook notes are stored in the current browser's local storage. They are **not sent to the couple**, shared with other devices, or reliably collected from guests on GitHub Pages alone.
-- Guestbook moderation and CSV export work only on entries in that browser.
+- RSVP entries and guestbook notes are stored in the current browser's local storage. They are **not automatically sent to the couple** or shared with other devices. Guests must send their downloaded response file to the couple, who can import it in Admin.
+- Guestbook moderation and CSV export work on entries imported into that browser. Approved public notes reach all guests only after exporting and committing the updated invitation JSON.
 - A database is not needed for the static invitation itself. To collect responses centrally, an external form service or backend would be required; this project intentionally does not send guest data to a service.
 
 ## Music

@@ -47,9 +47,17 @@ function startCountdown() {
 async function renderGuestbook() {
   const container = document.querySelector("#guestbook-messages");
   if (!container) return;
-  const messages = await invitationService.getPublicMessages(invite.id);
-  if (!Array.isArray(messages)) throw new Error("Guestbook messages are temporarily unavailable.");
-  container.innerHTML = messages.map((message) => `<article class="guest-note"><span class="guest-note-mark">“</span><p>${escapeHtml(message.message)}</p><span>— ${escapeHtml(message.name)}</span></article>`).join("");
+  const localMessages = await invitationService.getPublicMessages(invite.id);
+  if (!Array.isArray(localMessages)) throw new Error("Pesan buku tamu tidak dapat dimuat.");
+  const messages = [...(invite.publishedMessages || []), ...localMessages];
+  const seen = new Set();
+  const publicMessages = messages.filter((message) => {
+    const key = message.id || `${message.name}:${message.message}:${message.createdAt || ""}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  container.innerHTML = publicMessages.map((message) => `<article class="guest-note"><span class="guest-note-mark">“</span><p>${escapeHtml(message.message)}</p><span>— ${escapeHtml(message.name)}</span></article>`).join("");
 }
 
 function setFormMessage(form, message, isError = false) {
@@ -57,6 +65,34 @@ function setFormMessage(form, message, isError = false) {
   if (!feedback) return;
   feedback.textContent = message;
   feedback.classList.toggle("form-error", isError);
+}
+
+function downloadJson(filename, value) {
+  const blob = new Blob([`${JSON.stringify(value, null, 2)}\n`], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setupSubmissionDownload(form, type) {
+  let latestSubmission;
+  const button = form.querySelector("[data-download-response]");
+  button?.addEventListener("click", () => {
+    if (!latestSubmission) return;
+    downloadJson(`${invite.id}-${type}.json`, {
+      format: "everafter-submission-v1",
+      invitationId: invite.id,
+      type,
+      submission: latestSubmission
+    });
+  });
+  return (submission) => {
+    latestSubmission = submission;
+    if (button) button.hidden = false;
+  };
 }
 
 function updateMusicButton(button, playing) {
@@ -87,6 +123,7 @@ function setupInvitation() {
   if (document.querySelector(".countdown-section")) startCountdown();
 
   const rsvpForm = document.querySelector("#rsvp-form");
+  const offerRsvpDownload = rsvpForm ? setupSubmissionDownload(rsvpForm, "rsvp") : () => {};
   rsvpForm?.addEventListener("change", (event) => {
     if (event.target.name !== "attendance") return;
     const party = rsvpForm.elements.party;
@@ -105,13 +142,14 @@ function setupInvitation() {
     };
     const submit = rsvpForm.querySelector('button[type="submit"]');
     submit.disabled = true;
-    setFormMessage(rsvpForm, "Menyimpan RSVP di browser ini…");
+    setFormMessage(rsvpForm, "Menyimpan RSVP di perangkat ini…");
     try {
-      await invitationService.submitRsvp(invite.id, payload);
-      setFormMessage(rsvpForm, "Terima kasih! RSVP tersimpan hanya di browser ini.");
+      const result = await invitationService.submitRsvp(invite.id, payload);
+      offerRsvpDownload(result.submission);
+      setFormMessage(rsvpForm, "RSVP tersimpan di perangkat ini. Situs statis belum mengirimkannya ke admin; unduh jawaban untuk dikirim ke pasangan.");
       rsvpForm.reset();
       rsvpForm.elements.party.disabled = false;
-      showToast("RSVP tersimpan di browser ini.");
+      showToast("RSVP tersimpan lokal. Unduh file agar dapat diimpor admin.");
     } catch (error) {
       setFormMessage(rsvpForm, error.message || "RSVP tidak dapat disimpan.", true);
     } finally {
@@ -120,6 +158,7 @@ function setupInvitation() {
   });
 
   const guestbookForm = document.querySelector("#guestbook-form");
+  const offerMessageDownload = guestbookForm ? setupSubmissionDownload(guestbookForm, "message") : () => {};
   guestbookForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!guestbookForm.reportValidity()) return;
@@ -127,10 +166,11 @@ function setupInvitation() {
     const payload = { name: String(formData.get("name")).trim(), message: String(formData.get("message")).trim() };
     const submit = guestbookForm.querySelector('button[type="submit"]');
     submit.disabled = true;
-    setFormMessage(guestbookForm, "Menyimpan pesan di browser ini…");
+    setFormMessage(guestbookForm, "Menyimpan ucapan di perangkat ini…");
     try {
-      await invitationService.submitMessage(invite.id, payload);
-      setFormMessage(guestbookForm, "Terima kasih! Pesan tersimpan di browser ini dan menunggu persetujuan.");
+      const result = await invitationService.submitMessage(invite.id, payload);
+      offerMessageDownload(result.submission);
+      setFormMessage(guestbookForm, "Ucapan tersimpan di perangkat ini dan menunggu persetujuan. Unduh file, lalu kirim ke pasangan agar admin dapat menyetujuinya.");
       guestbookForm.reset();
       await renderGuestbook();
     } catch (error) {
@@ -322,20 +362,51 @@ function setupAdmin(invitationSet, currentInvite) {
     }
   });
 
-  document.querySelector("[data-download-config]")?.addEventListener("click", () => {
+  document.querySelector("[data-download-config]")?.addEventListener("click", async () => {
     try {
       const updatedSet = saveDraft();
-      const blob = new Blob([`${JSON.stringify(updatedSet, null, 2)}\n`], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "invitations.json";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showConfigFeedback("invitations.json berhasil diunduh. Commit berkas ini ke folder data/ di GitHub.");
+      const submissions = await invitationService.getAdminData(currentInvite.id);
+      const publishedMessages = new Map(
+        (updatedSet[currentInvite.id].publishedMessages || []).map((message) => [message.id, message])
+      );
+      submissions.messages.filter((message) => message.approved).forEach((message) => {
+        publishedMessages.set(message.id, {
+          id: message.id,
+          name: message.name,
+          message: message.message,
+          createdAt: message.createdAt
+        });
+      });
+      updatedSet[currentInvite.id].publishedMessages = [...publishedMessages.values()];
+      saveInvitationDraft(updatedSet);
+      downloadJson("invitations.json", updatedSet);
+      showConfigFeedback(`invitations.json diunduh dengan ${publishedMessages.size} ucapan disetujui. Commit berkas ke folder data/ agar ucapan tampil untuk semua tamu.`);
     } catch (error) {
       showConfigFeedback(error.message || "Konfigurasi tidak dapat diekspor.", true);
     }
+  });
+
+  document.querySelector("[data-import-submissions]")?.addEventListener("change", async (event) => {
+    const files = [...event.target.files];
+    if (!files.length) return;
+    let imported = 0;
+    let duplicates = 0;
+    const failures = [];
+    for (const file of files) {
+      try {
+        const bundle = JSON.parse(await file.text());
+        const result = await invitationService.importSubmission(currentInvite.id, bundle);
+        if (result.imported) imported += 1;
+        if (result.duplicate) duplicates += 1;
+      } catch (error) {
+        console.error(`Could not import guest response file "${file.name}".`, error);
+        failures.push(file.name);
+      }
+    }
+    event.target.value = "";
+    const resultMessage = `${imported} jawaban diimpor${duplicates ? `, ${duplicates} duplikat dilewati` : ""}${failures.length ? `, ${failures.length} berkas gagal` : ""}.`;
+    showToast(failures.length ? `${resultMessage} Periksa format dan ID undangan pada berkas yang gagal.` : resultMessage);
+    window.setTimeout(() => window.location.reload(), 1200);
   });
 
   document.querySelector("[data-import-config]")?.addEventListener("change", async (event) => {

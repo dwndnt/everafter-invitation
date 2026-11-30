@@ -48,7 +48,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 85px; }
-body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
+body { margin: 0; min-width: 0; background: var(--paper); color: var(--ink); }
 body, button, input, select, textarea { font-family: var(--sans); }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button, select { cursor: pointer; }
@@ -227,6 +227,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .form-feedback { min-height: 14px; margin: -7px 0 0; color: var(--green); font-size: 11px; }
 .form-feedback.form-error { color: #a3443c; }
 .form-privacy { margin-top: -12px; color: var(--muted); font-size: 7px; letter-spacing: .08em; }
+.response-download { justify-self: start; min-height: 44px; padding: 9px 13px; border: 1px solid var(--line); color: var(--green); background: transparent; font-size: 12px; text-align: left; }
+.response-download:hover { background: var(--paper); }
+.response-download[hidden] { display: none; }
 
 .guestbook-section { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(45px, 10vw, 140px); row-gap: 40px; }
 .guestbook-section > div:first-child .section-heading { margin: 0; text-align: left; }
@@ -281,6 +284,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-sidebar .wordmark { width: max-content; color: #304438; }
 .admin-sidebar .wordmark span { font-size: 24px; }
 .admin-sidebar .wordmark i { color: #7d877f; }
+.admin-nav-list { display: grid; gap: 3px; }
 .admin-label { margin: 54px 0 12px 12px; color: #929a92; font-size: 8px; font-weight: 600; letter-spacing: .15em; }
 .admin-nav { display: block; margin: 3px 0; padding: 12px; border-radius: 4px; color: #68736a; font-size: 11px; text-decoration: none; }
 .admin-nav:hover, .admin-nav.active { color: #304438; background: #f0f3ee; }
@@ -322,6 +326,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-panel td strong { color: #39483d; font-size: 10px; }
 .admin-panel td small { max-width: 150px; margin-top: 4px; overflow: hidden; color: #929a92; text-overflow: ellipsis; }
 .admin-panel td.empty-state { padding: 30px 15px; text-align: center; white-space: normal; }
+.guest-panel-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.guest-data-notice { margin: 0; padding: 0 20px 14px; color: #786949; font-size: 10px; line-height: 1.65; }
+.import-submissions { position: relative; display: inline-flex; min-height: 32px; align-items: center; overflow: hidden; cursor: pointer; }
+.import-submissions input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .theme-select { padding: 0 20px 18px; font-size: 9px; }
 .theme-select select { min-height: 38px; padding: 9px; border: 1px solid #e3e7e1; background: #fff; font-size: 10px; }
 .feature-list { padding: 0 20px; }
@@ -418,10 +426,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .admin-columns { grid-template-columns: 1fr; }
   .theme-preview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bank-account-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rsvp-form label, .guestbook-form label { font-size: 13px; }
+  .rsvp-form input, .rsvp-form select, .rsvp-form textarea, .guestbook-form input, .guestbook-form textarea { font-size: 16px; }
+  .admin-top-actions select, .bank-account-row input, .config-editor-field textarea { font-size: 16px; }
 }
 @media (max-width: 640px) {
   :root { --page-gutter: 23px; }
   html { scroll-padding-top: 65px; }
+  .site-nav a { min-height: 38px; display: inline-flex; align-items: center; font-size: 12px; }
+  .music-toggle { width: 70px; min-height: 44px; font-size: 12px; }
   .cover-content { padding: 25px 0; }
   .cover-monogram { margin-top: 20px; }
   .cover-content h1 { font-size: clamp(50px, 16vw, 76px); }
@@ -487,9 +500,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .rsvp-section { grid-template-columns: 1fr; gap: 34px; }
   .rsvp-copy .section-heading { margin-bottom: 16px; }
   .rsvp-form { gap: 15px; }
+  .rsvp-form label, .guestbook-form label { gap: 8px; font-size: 14px; }
+  .rsvp-form input, .rsvp-form select, .rsvp-form textarea, .guestbook-form input, .guestbook-form textarea { min-height: 48px; padding: 12px 0; font-size: 16px; }
   .guestbook-section { grid-template-columns: 1fr; gap: 30px; }
   .guestbook-messages { grid-column: 1; }
   .guest-note { flex-basis: 100%; min-height: 0; }
+  .form-feedback { min-height: 0; margin-top: -5px; font-size: 14px; line-height: 1.55; }
+  .form-privacy { margin-top: -7px; font-size: 11px; letter-spacing: .02em; line-height: 1.5; }
+  .response-download { width: 100%; min-height: 48px; font-size: 14px; }
+  .rsvp-form .button, .guestbook-form .button { min-height: 48px; font-size: 14px; }
   .gift-flower { top: 45px; right: 7%; font-size: 43px; }
   .gift-card { min-height: 210px; }
   .gift-address { max-width: 290px; margin-right: auto; margin-left: auto; line-height: 1.5; }
@@ -500,43 +519,58 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .footer-line { right: var(--page-gutter); left: var(--page-gutter); gap: 10px; font-size: 6px; letter-spacing: .06em; }
   .toast { right: 12px; bottom: 12px; }
   .admin-shell { display: block; }
-  .admin-sidebar { position: static; height: auto; flex-direction: row; align-items: center; padding: 14px 18px; border-right: 0; border-bottom: 1px solid #e6e9e3; }
+  .admin-sidebar { position: static; height: auto; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px 8px; border-right: 0; border-bottom: 1px solid #e6e9e3; }
   .admin-sidebar .wordmark span { font-size: 20px; }
-  .admin-label, .admin-nav, .sidebar-bottom { display: none; }
-  .admin-topbar { height: 55px; padding: 0 18px; }
+  .admin-label, .sidebar-bottom { display: none; }
+  .admin-nav-list { display: flex; max-width: 100%; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .admin-nav { display: block; flex: 0 0 auto; margin: 0; padding: 9px 10px; font-size: 11px; white-space: nowrap; }
+  .admin-topbar { height: auto; min-height: 55px; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px; }
   .admin-topbar > span { font-size: 9px; }
-  .admin-topbar .button { min-height: 33px; padding: 0 9px; font-size: 8px; }
+  .admin-top-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+  .admin-top-actions select { width: 100%; max-width: none; min-width: 0; min-height: 40px; font-size: 16px; }
+  .admin-top-actions .subtle-button { max-width: none; min-height: 40px; padding: 7px 10px; font-size: 11px; white-space: nowrap; }
+  .admin-top-actions .button { grid-column: 1 / -1; width: 100%; max-width: none; min-height: 44px; font-size: 12px; }
   .admin-content { padding: 30px 16px; }
   .admin-title { align-items: flex-start; gap: 14px; flex-direction: column; }
   .admin-title h1 { font-size: 32px; }
   .live-badge { margin: 0; }
   .stats-grid { gap: 8px; }
   .stat-card { min-height: 105px; padding: 13px; }
-  .stat-card > span { font-size: 7px; line-height: 1.4; }
+  .stat-card > span { font-size: 10px; line-height: 1.4; }
   .stat-card strong { font-size: 30px; }
-  .stat-card small { font-size: 8px; }
+  .stat-card small { font-size: 10px; line-height: 1.4; }
   .panel-heading { min-height: 70px; padding: 12px; }
+  .guest-panel .panel-heading { flex-wrap: wrap; align-items: flex-start; }
   .panel-heading h2 { font-size: 17px; }
-  .subtle-button { padding: 7px; font-size: 8px; }
+  .subtle-button { min-height: 40px; padding: 8px 10px; font-size: 11px; }
   .admin-panel th, .admin-panel td { padding-right: 9px; padding-left: 9px; }
-  .admin-panel th { font-size: 6px; }
-  .admin-panel td { font-size: 8px; }
-  .admin-panel td strong { font-size: 9px; }
-  .admin-panel td small { max-width: 90px; }
-  .admin-footer { font-size: 6px; }
-  .admin-top-actions { gap: 5px; }
-  .admin-top-actions select { max-width: 112px; font-size: 8px; }
-  .admin-top-actions .subtle-button { max-width: 86px; padding: 6px; font-size: 7px; }
-  .admin-top-actions .button { max-width: 105px; font-size: 7px; }
+  .admin-panel th { font-size: 9px; }
+  .admin-panel td { font-size: 12px; }
+  .admin-panel td strong { font-size: 13px; }
+  .admin-panel td small { max-width: 130px; font-size: 11px; }
+  .approve-note { min-height: 40px; padding: 8px 10px; font-size: 11px; }
+  .admin-footer { font-size: 9px; }
+  .guest-panel-actions { width: 100%; justify-content: flex-start; }
+  .guest-data-notice { padding: 0 12px 14px; font-size: 12px; }
   .theme-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px 12px 18px; }
   .theme-panel .panel-heading, .config-panel .panel-heading, .data-panel .panel-heading { padding-right: 14px; padding-left: 14px; }
   .quick-edit-grid { grid-template-columns: 1fr; padding: 0 14px; }
   .config-notice { margin-right: 14px; margin-left: 14px; }
   .account-editor, .feature-editor { margin-right: 14px; margin-left: 14px; }
   .bank-account-row { grid-template-columns: 1fr; }
+  .bank-account-row label { font-size: 12px; }
+  .bank-account-row input { min-height: 44px; font-size: 16px; }
+  .remove-account { min-height: 44px; font-size: 12px; }
   .feature-editor .feature-list { grid-template-columns: 1fr; }
+  .feature-row { min-height: 62px; }
+  .feature-row strong { font-size: 13px; }
+  .feature-row small { font-size: 11px; }
+  .config-editor-field { font-size: 13px; }
+  .config-editor-field strong { font-size: 13px; }
+  .config-editor-field small { font-size: 11px; line-height: 1.45; }
+  .config-editor-field textarea { min-height: 140px; font-size: 16px; }
   .config-actions { padding-right: 14px; padding-left: 14px; }
-  .config-actions .button { flex: 1 1 130px; }
+  .config-actions .button { flex: 1 1 130px; min-height: 44px; font-size: 12px; }
   .config-feedback { margin-right: 14px; margin-left: 14px; }
   .publish-steps { padding-right: 14px; padding-left: 35px; }
 }

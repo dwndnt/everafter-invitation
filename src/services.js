@@ -25,24 +25,95 @@ function saveLocal(data) {
   }
 }
 
+function createSubmissionId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 export const invitationService = {
   async submitRsvp(invitationId, payload) {
     const data = readLocal();
-    data.rsvps.unshift({ ...payload, invitationId, createdAt: new Date().toISOString() });
+    const submission = {
+      ...payload,
+      id: createSubmissionId(),
+      invitationId,
+      createdAt: new Date().toISOString()
+    };
+    data.rsvps.unshift(submission);
     saveLocal(data);
-    return { saved: true, demo: true };
+    return { saved: true, demo: true, submission };
   },
   async submitMessage(invitationId, payload) {
     const data = readLocal();
-    data.messages.unshift({
+    const submission = {
       ...payload,
-      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      id: createSubmissionId(),
       invitationId,
       approved: false,
       createdAt: new Date().toISOString()
-    });
+    };
+    data.messages.unshift(submission);
     saveLocal(data);
-    return { saved: true, demo: true };
+    return { saved: true, demo: true, submission };
+  },
+  async importSubmission(invitationId, bundle) {
+    if (
+      !bundle ||
+      bundle.format !== "everafter-submission-v1" ||
+      bundle.invitationId !== invitationId ||
+      !["rsvp", "message"].includes(bundle.type)
+    ) {
+      throw new Error("Berkas jawaban tidak sesuai dengan undangan ini.");
+    }
+
+    const submission = bundle.submission;
+    if (
+      !submission ||
+      typeof submission.id !== "string" ||
+      typeof submission.name !== "string" ||
+      !submission.name.trim() ||
+      submission.name.length > 80 ||
+      typeof submission.createdAt !== "string" ||
+      !Number.isFinite(Date.parse(submission.createdAt))
+    ) {
+      throw new Error("Isi berkas jawaban tidak lengkap atau tidak valid.");
+    }
+
+    const data = readLocal();
+    const collection = bundle.type === "rsvp" ? data.rsvps : data.messages;
+    if (collection.some((entry) => entry.id === submission.id)) {
+      return { imported: false, duplicate: true, type: bundle.type };
+    }
+
+    if (bundle.type === "rsvp") {
+      if (
+        !["Attending", "Not attending"].includes(submission.attendance) ||
+        !Number.isInteger(submission.party) ||
+        submission.party < 0 ||
+        submission.party > 2 ||
+        (submission.attendance === "Attending" && submission.party === 0) ||
+        (submission.attendance === "Not attending" && submission.party !== 0)
+      ) {
+        throw new Error("Data RSVP pada berkas tidak valid.");
+      }
+      collection.unshift({
+        ...submission,
+        message: typeof submission.message === "string" ? submission.message.slice(0, 400) : "",
+        invitationId
+      });
+    } else {
+      if (typeof submission.message !== "string" || !submission.message.trim() || submission.message.length > 400) {
+        throw new Error("Pesan buku tamu pada berkas tidak valid.");
+      }
+      collection.unshift({
+        ...submission,
+        message: submission.message.trim(),
+        invitationId,
+        approved: false
+      });
+    }
+
+    saveLocal(data);
+    return { imported: true, duplicate: false, type: bundle.type };
   },
   async setMessageApproval(invitationId, messageId, approved) {
     const data = readLocal();

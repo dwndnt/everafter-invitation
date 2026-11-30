@@ -27,6 +27,13 @@ export function isValidInvitation(invite, id) {
     invite.events.length > 0 &&
     Array.isArray(invite.gallery) &&
     Array.isArray(invite.gifts?.accounts) &&
+    (invite.publishedMessages === undefined ||
+      (Array.isArray(invite.publishedMessages) && invite.publishedMessages.every((message) =>
+        message &&
+        typeof message.id === "string" &&
+        typeof message.name === "string" &&
+        typeof message.message === "string"
+      ))) &&
     invite.gifts.accounts.every((account) =>
       account &&
       typeof account.bank === "string" &&
